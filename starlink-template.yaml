@@ -1,0 +1,460 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: e48b6ff4b52c44dd9342ad3147be0754
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: 0589915e1bca49cb8d4961e4420ad878
+      template: 'Starlink_Monitor_v7'
+      name: 'Starlink Monitor'
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: ff3b3fc3021d462880c391758da91e3c
+          name: 'Starlink: Get Status JSON'
+          key: starlink.get_json
+          history: '4w'
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: raw
+
+        - uuid: 62b14e29ef1c4e1689d9c7a6933b4383
+          name: 'Starlink: Id'
+          type: DEPENDENT
+          key: starlink.id
+          master_item:
+            key: starlink.get_json
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.id']
+
+        - uuid: cd0d4321405344b0931884cc4dcc4889
+          name: 'Starlink: Hardware Version'
+          type: DEPENDENT
+          key: starlink.hardware_version
+          master_item:
+            key: starlink.get_json
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.hardware_version']
+
+        - uuid: fab3479a3d314da69827a74b7869ab43
+          name: 'Starlink: Software Version'
+          type: DEPENDENT
+          key: starlink.software_version
+          master_item:
+            key: starlink.get_json
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.software_version']
+
+        - uuid: 5dc59ed4da304d71a4ed1d8b4edc1bc1
+          name: 'Starlink: Connection State'
+          type: DEPENDENT
+          key: starlink.state
+          master_item:
+            key: starlink.get_json
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.state']
+          triggers:
+            - uuid: de09a0eaedca4520bcb4f2771c570cf3
+              name: 'Starlink: Dish is offline (State: {ITEM.VALUE})'
+              expression: 'last(/Starlink_Monitor_v7/starlink.state)<>"CONNECTED"'
+              priority: HIGH
+
+        - uuid: abdec9d4f90341a08a6b65c07feb6b68
+          name: 'Starlink: Uptime'
+          type: DEPENDENT
+          key: starlink.uptime
+          master_item:
+            key: starlink.get_json
+          value_type: FLOAT
+          units: s
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.uptime']
+
+        - uuid: 1786d15624c34c9fa25d9116e33cabe1
+          name: 'Starlink: Alerts'
+          type: DEPENDENT
+          key: starlink.alerts
+          master_item:
+            key: starlink.get_json
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alerts']
+
+        - uuid: f23aa2c2cb654bde9167ef952aa830fc
+          name: 'Starlink: Pop Ping Latency'
+          type: DEPENDENT
+          key: starlink.pop_ping_latency_ms
+          master_item:
+            key: starlink.get_json
+          value_type: FLOAT
+          units: ms
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.pop_ping_latency_ms']
+
+        - uuid: d7b9430dd6294e7fa284c2d2cbab3f97
+          name: 'Starlink: GPS Ready'
+          type: DEPENDENT
+          key: starlink.gps_ready
+          master_item:
+            key: starlink.get_json
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.gps_ready']
+            - type: BOOL_TO_DECIMAL
+
+        - uuid: 86ecf39d59314edc8cd668e1f8b751c4
+          name: 'Starlink: GPS Enabled'
+          type: DEPENDENT
+          key: starlink.gps_enabled
+          master_item:
+            key: starlink.get_json
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.gps_enabled']
+            - type: BOOL_TO_DECIMAL
+
+        - uuid: 7d184999c03845aaa268411581b2ff90
+          name: 'Starlink: GPS Satellites'
+          type: DEPENDENT
+          key: starlink.gps_sats
+          master_item:
+            key: starlink.get_json
+          value_type: FLOAT
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.gps_sats']
+
+        - uuid: 0e78704f2c254b039d720c716f692c18
+          name: 'Starlink: Alert Motors Stuck'
+          type: DEPENDENT
+          key: starlink.alert.alert_motors_stuck
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_motors_stuck']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 3677b574865544638db5040816ec266e
+              name: 'Starlink: Motors are stuck'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_motors_stuck)=1'
+              priority: HIGH
+
+        - uuid: 7999337ac8124a6da27b2352a498e6a7
+          name: 'Starlink: Alert Thermal Throttle'
+          type: DEPENDENT
+          key: starlink.alert.alert_thermal_throttle
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_thermal_throttle']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 7bbb885da8cd45a9aa634c613a3d605f
+              name: 'Starlink: Thermal Throttle'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_thermal_throttle)=1'
+              priority: HIGH
+
+        - uuid: 7b3dc2836a4241989b8a483c529a27db
+          name: 'Starlink: Alert Thermal Shutdown'
+          type: DEPENDENT
+          key: starlink.alert.alert_thermal_shutdown
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_thermal_shutdown']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 0c43c85a732243ff9cc84e699e51cce6
+              name: 'Starlink: Thermal Shutdown'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_thermal_shutdown)=1'
+              priority: HIGH
+
+        - uuid: 7beee7ef73f046efa2cff459760fee38
+          name: 'Starlink: Alert Mast Not Near Vertical'
+          type: DEPENDENT
+          key: starlink.alert.alert_mast_not_near_vertical
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_mast_not_near_vertical']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 98f0f14de14848ff8c36d9cc431004c3
+              name: 'Starlink: Mast Not Near Vertical'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_mast_not_near_vertical)=1'
+              priority: HIGH
+
+        - uuid: ad511f2e6a5b486cabeed340c5aeac8f
+          name: 'Starlink: Alert Unexpected Location'
+          type: DEPENDENT
+          key: starlink.alert.alert_unexpected_location
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_unexpected_location']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: d24f08b472ce4a969d7049b682ad8530
+              name: 'Starlink: Unexpected Location'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_unexpected_location)=1'
+              priority: HIGH
+
+        - uuid: 6e174ae6162643faa6912437384155e0
+          name: 'Starlink: Alert Slow Ethernet Speeds'
+          type: DEPENDENT
+          key: starlink.alert.alert_slow_ethernet_speeds
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_slow_ethernet_speeds']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: f3ea5486d12c4fb9aabb8cb64bc552b5
+              name: 'Starlink: Slow Ethernet Speeds'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_slow_ethernet_speeds)=1'
+              priority: HIGH
+
+        - uuid: 30df64bdc5fe41bfb54acbebea42de61
+          name: 'Starlink: Alert Slow Ethernet Speeds 100'
+          type: DEPENDENT
+          key: starlink.alert.alert_slow_ethernet_speeds_100
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_slow_ethernet_speeds_100']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: f1e940b98cb142ceafbb746f3de17f70
+              name: 'Starlink: Slow Ethernet Speeds 100'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_slow_ethernet_speeds_100)=1'
+              priority: HIGH
+
+        - uuid: f0534eb3bf5b40aa93e6e9e8ddb494c3
+          name: 'Starlink: Alert Roaming'
+          type: DEPENDENT
+          key: starlink.alert.alert_roaming
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_roaming']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 16ed4509a0624304bcdb4e628c399b20
+              name: 'Starlink: Roaming'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_roaming)=1'
+              priority: HIGH
+
+        - uuid: 08979f156b45440894f6149aaef31a7f
+          name: 'Starlink: Alert Install Pending'
+          type: DEPENDENT
+          key: starlink.alert.alert_install_pending
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_install_pending']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: f9534ff7321e40f0b8c757c4ef435a6c
+              name: 'Starlink: Install Pending'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_install_pending)=1'
+              priority: HIGH
+
+        - uuid: 25e5f683ded448ec96841ceae3178458
+          name: 'Starlink: Alert is Heating'
+          type: DEPENDENT
+          key: starlink.alert.alert_is_heating
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_is_heating']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: f3e5866cccb442a18ec9622603e55f2c
+              name: 'Starlink: Is Heating'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_is_heating)=1'
+              priority: HIGH
+
+        - uuid: f6c68d8a48a546558eabbf68f6b7e2fd
+          name: 'Starlink: Alert Power Supply Thermal Throttle'
+          type: DEPENDENT
+          key: starlink.alert.alert_power_supply_thermal_throttle
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_power_supply_thermal_throttle']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 376ff7ede04e45b9a564e341067a3100
+              name: 'Starlink: Power Supply Thermal Throttle'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_power_supply_thermal_throttle)=1'
+              priority: HIGH
+
+        - uuid: 598218c5539f4343b31249ea45520ced
+          name: 'Starlink: Alert Is Power Save Idle'
+          type: DEPENDENT
+          key: starlink.alert.alert_is_power_save_idle
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_is_power_save_idle']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 78b1a6d58a5a4f44ac1ade3a78f781df
+              name: 'Starlink: Is Power Save Idle'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_is_power_save_idle)=1'
+              priority: HIGH
+
+        - uuid: 3a5dff8affd34c67a85a551b3175d52a
+          name: 'Starlink: Alert Dbf Telem Stale'
+          type: DEPENDENT
+          key: starlink.alert.alert_dbf_telem_stale
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_dbf_telem_stale']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: c8d73357ab754a368c4ddfd278f09889
+              name: 'Starlink: Dbf Telem Stale'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_dbf_telem_stale)=1'
+              priority: HIGH
+
+        - uuid: 43eca4852ce94fb0b878a84a3dbd5d8c
+          name: 'Starlink: Alert Low Motor Current'
+          type: DEPENDENT
+          key: starlink.alert.alert_low_motor_current
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_low_motor_current']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: d7d94e327980491f8e14887d68f5cb5c
+              name: 'Starlink: Low Motor Current'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_low_motor_current)=1'
+              priority: HIGH
+
+        - uuid: 3e9a82f0e8634e6599d8fabceba3005f
+          name: 'Starlink: Alert Lower Signal Than Predicted'
+          type: DEPENDENT
+          key: starlink.alert.alert_lower_signal_than_predicted
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_lower_signal_than_predicted']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: ede05d5841de4244b70944dec3d78ded
+              name: 'Starlink: Lower Signal Than Predicted'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_lower_signal_than_predicted)=1'
+              priority: HIGH
+
+        - uuid: 8bdf34cb23024db5852990cc377604a8
+          name: 'Starlink: Alert Obstruction Map Reset'
+          type: DEPENDENT
+          key: starlink.alert.alert_obstruction_map_reset
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_obstruction_map_reset']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 9f9f73b0d2964d28bd2248369b9a0147
+              name: 'Starlink: Obstruction Map Reset'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_obstruction_map_reset)=1'
+              priority: HIGH
+
+        - uuid: 8355165f6233428db205a8b0cbee7db5
+          name: 'Starlink: Alert Dish Water Detected'
+          type: DEPENDENT
+          key: starlink.alert.alert_dish_water_detected
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_dish_water_detected']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 764d57e21c434a5daefc26da9dfa58b0
+              name: 'Starlink: Dish Water Detected'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_dish_water_detected)=1'
+              priority: HIGH
+
+        - uuid: c37812e567014a51802282e5ed765efa
+          name: 'Starlink: Alert Router Water Detected'
+          type: DEPENDENT
+          key: starlink.alert.alert_router_water_detected
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_router_water_detected']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 7f3811cf15334ebda381c21420fd903c
+              name: 'Starlink: Router Water Detected'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_router_water_detected)=1'
+              priority: HIGH
+
+        - uuid: 4cb0a111a83f43a09ba3d517b03b2629
+          name: 'Starlink: Alert Upsu Router Port Slow'
+          type: DEPENDENT
+          key: starlink.alert.alert_upsu_router_port_slow
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_upsu_router_port_slow']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 42b1a4639b0e4faeb597a757788624d2
+              name: 'Starlink: Upsu Router Port Slow'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_upsu_router_port_slow)=1'
+              priority: HIGH
+
+        - uuid: f6d3eb154b3f4029a1f627a2dc2f41bd
+          name: 'Starlink: Alert No Ethernet Link'
+          type: DEPENDENT
+          key: starlink.alert.alert_no_ethernet_link
+          master_item:
+            key: starlink.get_json
+          preprocessing:
+            - type: JSONPATH
+              parameters: ['$.alert_no_ethernet_link']
+            - type: BOOL_TO_DECIMAL
+          triggers:
+            - uuid: 3e4a9ed953c843e69db4faad1c34605f
+              name: 'Starlink: Upsu Router Port Slow'
+              expression: 'last(/Starlink_Monitor_v7/starlink.alert.alert_no_ethernet_link)=1'
+              priority: HIGH
